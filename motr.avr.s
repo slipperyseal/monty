@@ -677,7 +677,7 @@ L81cc:  sts ram+0x00e4, r16           ; STA $84e4
         lsl r16                       ; ASL
         mov r18, r16                  ; TAY
         tst r18
-        sec                           ; SEC
+        clc                           ; SEC (inverted for SBC)
         ldi r26,lo8(ram+0x0002)       ; LDA $8402,Y
         ldi r27,hi8(ram+0x0002)
         in r22, 0x3f
@@ -692,6 +692,7 @@ L81cc:  sts ram+0x00e4, r16           ; STA $84e4
         adc r27,r19
         out 0x3f, r22
         ld r20, X
+        sez
         sbc r16, r20
         sts ram+0x00e0, r16           ; STA $84e0
         ldi r26,lo8(ram+0x0003)       ; LDA $8403,Y
@@ -708,6 +709,7 @@ L81cc:  sts ram+0x00e4, r16           ; STA $84e4
         adc r27,r19
         out 0x3f, r22
         ld r20, X
+        sez
         sbc r16, r20
 L81e4:  lsr r16                       ; LSR
         lds r20, ram+0x00e0           ; ROR $84e0
@@ -857,7 +859,7 @@ L8230:  lds r16, ram+0x00df           ; LDA $84df
         inc r20
         st X, r20
         jmp L8280                     ; JMP $8280
-L8269:  sec                           ; SEC
+L8269:  clc                           ; SEC (inverted for SBC)
         ldi r26,lo8(ram+0x0fb4)       ; LDA $93b4,Y
         ldi r27,hi8(ram+0x0fb4)
         in r22, 0x3f
@@ -866,6 +868,7 @@ L8269:  sec                           ; SEC
         out 0x3f, r22
         ld r16, X
         lds r20, ram+0x00f9           ; SBC $84f9
+        sez
         sbc r16, r20
         push r16                      ; PHA
         ldi r26,lo8(ram+0x0fb5)       ; LDA $93b5,Y
@@ -875,7 +878,8 @@ L8269:  sec                           ; SEC
         adc r27,r19
         out 0x3f, r22
         ld r16, X
-        sbci r16, 0x00                ; SBC #$00
+        sez                           ; SBC #$00
+        sbci r16, 0x00
         andi r16, 0x0f                ; AND #$0f
         push r16                      ; PHA
         cpi  r16, 0x08                ; CMP #$08
@@ -947,7 +951,7 @@ L8297:  lds r18, ram+0x00c3           ; LDY $84c3
         breq 1f                       ; BEQ $82c6
         sbrc r19, 0
 1:      jmp L82c6
-        sec                           ; SEC
+        clc                           ; SEC (inverted for SBC)
         ldi r26,lo8(ram+0x00f2)       ; LDA $84f2,X
         ldi r27,hi8(ram+0x00f2)
         in r22, 0x3f
@@ -956,6 +960,7 @@ L8297:  lds r18, ram+0x00c3           ; LDY $84c3
         out 0x3f, r22
         ld r16, X
         lds r20, ram+0x00dc           ; SBC $84dc
+        sez
         sbc r16, r20
         ldi r26,lo8(ram+0x00f2)       ; STA $84f2,X
         ldi r27,hi8(ram+0x00f2)
@@ -977,7 +982,8 @@ L8297:  lds r18, ram+0x00c3           ; LDY $84c3
         adc r27,r19
         out 0x3f, r22
         ld r16, X
-        sbci r16, 0x00                ; SBC #$00
+        sez                           ; SBC #$00
+        sbci r16, 0x00
         ldi r26,lo8(ram+0x00ef)       ; STA $84ef,X
         ldi r27,hi8(ram+0x00ef)
         in r22, 0x3f
@@ -1072,8 +1078,9 @@ L82de:  lds r16, ram+0x00f8           ; LDA $84f8
         out 0x3f, r22
         ld r16, X
         andi r16, 0x1f                ; AND #$1f
-        sec                           ; SEC
-        sbci r16, 0x01                ; SBC #$01
+        clc                           ; SEC (inverted for SBC)
+        sez                           ; SBC #$01
+        sbci r16, 0x01
         ldi r26,lo8(ram+0x00ca)       ; CMP $84ca,X
         ldi r27,hi8(ram+0x00ca)
         in r22, 0x3f
@@ -1333,8 +1340,9 @@ L83b6:  lds r20, ram+0x00fe           ; DEC $84fe (SELF MODIFYING)
         call sid_write
 L83ce:  mov r16, r18                  ; TYA
         tst r16
-        sec                           ; SEC
+        clc                           ; SEC (inverted for SBC)
         lds r20, ram+0x0101           ; SBC $8501
+        sez
         sbc r16, r20
         mov r18, r16                  ; TAY
         ldi r26,lo8(ram+0x0000)       ; LDA $8400,Y
@@ -1549,8 +1557,9 @@ L95a0:  sts ram+0x11bf, r16           ; STA $95bf
         cpi  r16, 0x03                ; CMP #$03
         brcc L95aa                    ; BCS $95aa
         jmp L9554                     ; JMP $9554
-L95aa:  sec                           ; SEC
-        sbci r16, 0x03                ; SBC #$03
+L95aa:  clc                           ; SEC (inverted for SBC)
+        sez                           ; SBC #$03
+        sbci r16, 0x03
         push r16                      ; PHA
         call L957d                    ; JSR $957d
         pop r16                       ; PLA
@@ -1577,6 +1586,7 @@ sid_play:
         jmp L8012
 
 sid_write:
+        in r22, 0x3f
         out 0x5,r20
         out 0x8,r20
         andi r21, 0x1f
@@ -1615,6 +1625,7 @@ sid_write:
         nop
         nop
         nop
+        out 0x3f, r22
         ret
 
 .global  zero
